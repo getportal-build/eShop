@@ -4,6 +4,27 @@
 // Conventions: https://getportal.build/skills/portal-architecture/SKILL.md
 model {
   system = domain 'eShop' {
+    // Shared code: libraries every API builds in, not part of one service.
+    eShop_ServiceDefaults = component 'eShop.ServiceDefaults' {
+      metadata {
+        code 'src/eShop.ServiceDefaults/**'
+      }
+    }
+    EventBus = component 'EventBus' {
+      metadata {
+        code 'src/EventBus/**'
+      }
+    }
+    EventBusRabbitMQ = component 'EventBusRabbitMQ' {
+      metadata {
+        code 'src/EventBusRabbitMQ/**'
+      }
+    }
+    IntegrationEventLogEF = component 'IntegrationEventLogEF' {
+      metadata {
+        code 'src/IntegrationEventLogEF/**'
+      }
+    }
     redis = datastore 'redis' {  // src/eShop.AppHost/AppHost.cs:8
       technology 'Redis'
       metadata {
@@ -37,21 +58,6 @@ model {
         otel_service 'basket-api'
         resource 'basket-api'
       }
-      eShop_ServiceDefaults = component 'eShop.ServiceDefaults' {
-        metadata {
-          code 'src/eShop.ServiceDefaults/**'
-        }
-      }
-      EventBus = component 'EventBus' {
-        metadata {
-          code 'src/EventBus/**'
-        }
-      }
-      EventBusRabbitMQ = component 'EventBusRabbitMQ' {
-        metadata {
-          code 'src/EventBusRabbitMQ/**'
-        }
-      }
     }
     catalog_api = service 'catalog-api' {  // src/eShop.AppHost/AppHost.cs:37
       technology 'C# · REST'
@@ -59,11 +65,6 @@ model {
         code 'src/Catalog.API/**'
         otel_service 'catalog-api'
         resource 'catalog-api'
-      }
-      IntegrationEventLogEF = component 'IntegrationEventLogEF' {
-        metadata {
-          code 'src/IntegrationEventLogEF/**'
-        }
       }
     }
     ordering_api = service 'ordering-api' {  // src/eShop.AppHost/AppHost.cs:41
