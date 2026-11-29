@@ -37,10 +37,28 @@ model {
         resource 'eventbus'
       }
     }
-    postgres = datastore 'postgres' {  // src/eShop.AppHost/AppHost.cs:11
+    catalogdb = datastore 'catalogdb' {  // src/eShop.AppHost/AppHost.cs:16, on the postgres server
       technology 'PostgreSQL'
       metadata {
-        resource 'postgres'
+        resource 'catalogdb'
+      }
+    }
+    identitydb = datastore 'identitydb' {  // src/eShop.AppHost/AppHost.cs:17, on the postgres server
+      technology 'PostgreSQL'
+      metadata {
+        resource 'identitydb'
+      }
+    }
+    orderingdb = datastore 'orderingdb' {  // src/eShop.AppHost/AppHost.cs:18, on the postgres server
+      technology 'PostgreSQL'
+      metadata {
+        resource 'orderingdb'
+      }
+    }
+    webhooksdb = datastore 'webhooksdb' {  // src/eShop.AppHost/AppHost.cs:19, on the postgres server
+      technology 'PostgreSQL'
+      metadata {
+        resource 'webhooksdb'
       }
     }
     identity_api = service 'identity-api' {  // src/eShop.AppHost/AppHost.cs:24
@@ -155,20 +173,20 @@ model {
     }
   }
 
-  identity_api -> postgres  // reads or writes? say which: -[reads]-> or -[writes]->
+  identity_api -> identitydb  // reads or writes? say which: -[reads]-> or -[writes]->
   basket_api -> redis  // reads or writes? say which: -[reads]-> or -[writes]->
   basket_api -> eventbus
   basket_api -[request]-> identity_api
   catalog_api -> eventbus
-  catalog_api -> postgres  // reads or writes? say which: -[reads]-> or -[writes]->
+  catalog_api -> catalogdb  // reads or writes? say which: -[reads]-> or -[writes]->
   ordering_api -> eventbus
-  ordering_api -> postgres  // reads or writes? say which: -[reads]-> or -[writes]->
+  ordering_api -> orderingdb  // reads or writes? say which: -[reads]-> or -[writes]->
   ordering_api -[request]-> identity_api
   order_processor -> eventbus
-  order_processor -> postgres  // reads or writes? say which: -[reads]-> or -[writes]->
+  order_processor -> orderingdb  // reads or writes? say which: -[reads]-> or -[writes]->
   payment_processor -> eventbus
   webhooks_api -> eventbus
-  webhooks_api -> postgres  // reads or writes? say which: -[reads]-> or -[writes]->
+  webhooks_api -> webhooksdb  // reads or writes? say which: -[reads]-> or -[writes]->
   webhooks_api -[request]-> identity_api
   mobile_bff -[request]-> catalog_api
   mobile_bff -[request]-> ordering_api
